@@ -1,17 +1,33 @@
 # Codex Candy Eval Desktop
 
+**繁體中文** · [简体中文](docs/README.zh-CN.md) · [English](docs/README.en.md)
+
 [![Windows CI](https://github.com/M24VC/codex-candy-eval-desktop/actions/workflows/windows-ci.yml/badge.svg)](https://github.com/M24VC/codex-candy-eval-desktop/actions/workflows/windows-ci.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 在 Windows 上用自己的 **Base URL**、**API Key** 和模型 ID 執行 Codex 評測。桌面儀表板會顯示答題正確率、模型歸因圖表，以及模型生成的 HTML 或 SVG。
 
-![Codex Candy Eval Desktop 儀表板，使用模擬 API 執行糖果題](docs/images/dashboard.png)
+## 評測結果圖表
+
+以下是桌面版以模擬 API 執行測試的實際畫面。數值僅供介面示範。
+
+### 糖果題作答分布
+
+顯示答對、答錯與請求失敗次數。這組範例中，5 次有效回答有 3 次答對，正確率為 60%。
+
+![糖果題儀表板，5 次有效回答中有 3 次答對，正確率為 60%](docs/images/dashboard.png)
+
+### 指紋檢測歸因機率
+
+有效採樣達 3 題時，圖表會標出參考庫中前四名候選模型的機率。
+
+![指紋檢測儀表板，顯示有效題數、判定和候選模型的歸因機率](docs/images/fingerprint-dashboard.png)
 
 ## 評測項目
 
 | 測試 | 結果 |
 | --- | --- |
-| 糖果題 | 每次執行 1 至 10 題，顯示正確率、作答分布及原始回答。 |
+| 糖果題 | 每次執行 1 至 10 輪，顯示正確率、作答分布及原始回答。 |
 | 指紋檢測 | 並行送出三道挑戰。完整採樣時顯示前四名候選模型的歸因機率，機率受參考庫涵蓋範圍與樣本影響。 |
 | 畫鵜鶘 | 可選原版或多合一版，完成後直接在結果下方預覽 HTML 或 SVG。預覽支援 CSS 與 SVG 動畫，停用模型生成的 JavaScript。 |
 
