@@ -1,6 +1,6 @@
 # Codex Candy Eval Desktop
 
-[繁體中文](../README.md) · **简体中文** · [English](README.en.md)
+[English](../README.md) · [繁體中文](README.zh-TW.md) · **简体中文**
 
 [![Windows CI](https://github.com/M24VC/codex-candy-eval-desktop/actions/workflows/windows-ci.yml/badge.svg)](https://github.com/M24VC/codex-candy-eval-desktop/actions/workflows/windows-ci.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE)

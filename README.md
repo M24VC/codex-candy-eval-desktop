@@ -1,39 +1,39 @@
 # Codex Candy Eval Desktop
 
-**繁體中文** · [简体中文](docs/README.zh-CN.md) · [English](docs/README.en.md)
+**English** · [繁體中文](docs/README.zh-TW.md) · [简体中文](docs/README.zh-CN.md)
 
 [![Windows CI](https://github.com/M24VC/codex-candy-eval-desktop/actions/workflows/windows-ci.yml/badge.svg)](https://github.com/M24VC/codex-candy-eval-desktop/actions/workflows/windows-ci.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-在 Windows 上用自己的 **Base URL**、**API Key** 和模型 ID 執行 Codex 評測。桌面儀表板會顯示答題正確率、模型歸因圖表，以及模型生成的 HTML 或 SVG。
+Run Codex evaluations on Windows with your own **Base URL**, **API Key**, and model ID. The desktop dashboard displays answer accuracy, model attribution, and inline previews of generated HTML or SVG.
 
-## 評測結果圖表
+## Results and charts
 
-以下是桌面版以模擬 API 執行測試的實際畫面。數值僅供介面示範。
+These screenshots show the desktop app running against a mock API. The values illustrate the interface.
 
-### 糖果題作答分布
+### Candy benchmark answer breakdown
 
-顯示答對、答錯與請求失敗次數。這組範例中，5 次有效回答有 3 次答對，正確率為 60%。
+The chart shows correct answers, incorrect answers, and request failures. In this run, three of five valid answers were correct, for an accuracy of 60%.
 
-![糖果題儀表板，5 次有效回答中有 3 次答對，正確率為 60%](docs/images/dashboard.png)
+![Candy benchmark dashboard showing three correct answers out of five and 60 percent accuracy](docs/images/dashboard.png)
 
-### 指紋檢測歸因機率
+### Fingerprint attribution probabilities
 
-有效採樣達 3 題時，圖表會標出參考庫中前四名候選模型的機率。
+When all three challenges produce valid samples, the dashboard plots the four highest-probability candidates from the reference library.
 
-![指紋檢測儀表板，顯示有效題數、判定和候選模型的歸因機率](docs/images/fingerprint-dashboard.png)
+![Fingerprint dashboard showing sample count, verdict, and candidate model attribution probabilities](docs/images/fingerprint-dashboard.png)
 
-## 評測項目
+## Evaluations
 
-| 測試 | 結果 |
+| Test | Results |
 | --- | --- |
-| 糖果題 | 每次執行 1 至 10 輪，顯示正確率、作答分布及原始回答。 |
-| 指紋檢測 | 並行送出三道挑戰。完整採樣時顯示前四名候選模型的歸因機率，機率受參考庫涵蓋範圍與樣本影響。 |
-| 畫鵜鶘 | 可選原版或多合一版，完成後直接在結果下方預覽 HTML 或 SVG。預覽支援 CSS 與 SVG 動畫，停用模型生成的 JavaScript。 |
+| Candy benchmark | Run 1 to 10 rounds and see accuracy, an answer breakdown, and the raw responses. |
+| Fingerprint detection | Run three challenges in parallel. A full sample yields probabilities for the top four reference models. Results depend on the sample and the coverage of the reference library. |
+| Draw a pelican | Choose the original or all-in-one prompt and preview the returned HTML or SVG below the results. The preview supports CSS and SVG animation and disables generated JavaScript. |
 
-## 快速開始
+## Quick start
 
-需要 Windows x64、[Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)、[Go 1.24 或更新版本](https://go.dev/dl/)，以及相容 OpenAI Responses API 的供應商。
+You need Windows x64, the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), [Go 1.24 or later](https://go.dev/dl/), and an OpenAI Responses API-compatible provider.
 
 ```powershell
 git clone https://github.com/M24VC/codex-candy-eval-desktop.git
@@ -44,24 +44,24 @@ New-Item -ItemType Directory -Force dist | Out-Null
 go build -trimpath -ldflags '-s -w -H=windowsgui' -o dist/CodexCandyEval-InlinePreview.exe ./cmd/candy-eval
 ```
 
-1. 雙擊產生的 `dist/CodexCandyEval-InlinePreview.exe`。
-2. 填入 **Base URL** 與 **API Key**。Base URL 可使用 `https://api.example.com`、`https://api.example.com/v1` 或完整的 `/responses` 端點。只填網域時會使用 `/v1/responses`。
-3. 手動填入模型 ID，或用 **讀取模型**查詢供應商支援的模型，再選擇測試並按 **開始測試**。
+1. Open `dist/CodexCandyEval-InlinePreview.exe`. The app UI uses Traditional Chinese.
+2. Enter your **Base URL** and **API Key**. A bare host such as `https://api.example.com` uses `/v1/responses`. You can also supply a base such as `https://api.example.com/v1` or a full `/responses` endpoint.
+3. Enter a model ID or click **讀取模型** (Load models). Choose a test and click **開始測試** (Start test).
 
-**標準 Responses API** 是預設模式。供應商支援 **Codex Responses Lite** 時，可切換到該模式以送出與原插件相同的 Codex 上下文。測試會使用供應商額度。SIWC 檢測需要 CPA 的 Codex OAuth 綁定與選路，可在原插件使用。
+**Standard Responses API** is the default. Providers that support **Codex Responses Lite** can use that mode to send the same Codex context as the upstream plugin. Tests use your provider quota. SIWC detection is available in the upstream plugin because it depends on CPA's Codex OAuth binding and routing.
 
-### 本機設定
+### Local settings
 
-**記住 API 設定**預設開啟。程式使用目前 Windows 帳戶加密 Base URL、API Key、模型 ID 與請求模式，儲存在 `%LOCALAPPDATA%\CodexCandyEval\api-settings.dat`。取消勾選會清除已儲存的連線資料。遇到 HTTP 401 時，請先確認 Base URL 和金鑰由同一供應商提供。
+**記住 API 設定** (Remember API settings) is enabled by default. The app encrypts the Base URL, API Key, model ID, and request mode under the current Windows account and saves them at `%LOCALAPPDATA%\CodexCandyEval\api-settings.dat`. Clear the checkbox to remove the saved connection data. If your provider returns HTTP 401, verify that the Base URL and key come from the same provider.
 
-## 開發與回報
+## Development and support
 
-- `cmd/candy-eval` 是 Windows 桌面程式與儀表板。
-- `internal/eval` 處理 Responses API、測試題組及評分。
-- `internal/fingerprint` 包含指紋歸因演算法與參考資料。
+- `cmd/candy-eval` contains the Windows executable and dashboard.
+- `internal/eval` handles Responses API requests, prompts, and scoring.
+- `internal/fingerprint` contains the attribution algorithm and reference data.
 
-變更前後可用 `go test ./...` 與 `go vet ./...` 檢查。開發流程見 [貢獻指南](CONTRIBUTING.md)。一般問題請用 [Issues](https://github.com/M24VC/codex-candy-eval-desktop/issues/new/choose)，安全問題請走 [私人通報](SECURITY.md)。
+Run `go test ./...` and `go vet ./...` before submitting a change. See the [contribution guide](CONTRIBUTING.md), report bugs through [Issues](https://github.com/M24VC/codex-candy-eval-desktop/issues/new/choose), and report vulnerabilities through [private disclosure](SECURITY.md).
 
-## 來源與授權
+## Credits and licensing
 
-題組、評分和桌面版改作基於 [haowang02/cpa-plugin-codex-candy-eval](https://github.com/haowang02/cpa-plugin-codex-candy-eval/tree/33d580559423cb0f2a6cf35bc2f3e0b1b5863416)，指紋演算法與資料源自 [Ikaleio/dubias](https://github.com/Ikaleio/dubias)。授權和原始版權聲明見 [MIT License](LICENSE) 及 [指紋資料授權](internal/fingerprint/data/LICENSE)。
+The prompts, scoring, and desktop port are based on [haowang02/cpa-plugin-codex-candy-eval](https://github.com/haowang02/cpa-plugin-codex-candy-eval/tree/33d580559423cb0f2a6cf35bc2f3e0b1b5863416). The fingerprint algorithm and dataset come from [Ikaleio/dubias](https://github.com/Ikaleio/dubias). See the [MIT License](LICENSE) and the [fingerprint dataset license](internal/fingerprint/data/LICENSE) for the original notices.
