@@ -1,0 +1,42 @@
+name: 錯誤回報
+description: 回報桌面介面、建置或評測流程的問題
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: 請先遮蔽 API Key、私人 Base URL 和帳戶資料。安全問題請使用 Security 頁面的私人通報。
+  - type: input
+    id: environment
+    attributes:
+      label: 執行環境
+      description: 填寫 Windows 版本及程式版本或 Git 提交。
+      placeholder: Windows 11 24H2、main @ abc1234
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 發生位置
+      options:
+        - API 連線或模型清單
+        - 糖果題
+        - 指紋檢測
+        - 畫鵜鶘
+        - 啟動或建置
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 重現步驟
+      description: 若與模型請求有關，請附上請求模式和模型 ID。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 預期與實際結果
+      description: 可附上經遮蔽的錯誤訊息或截圖。
+    validations:
+      required: true
