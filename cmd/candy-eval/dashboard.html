@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src about:; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Codex 測試儀表板</title>
+<style>
+:root{font:15px/1.55 'Segoe UI','Microsoft JhengHei UI',sans-serif;color:#17243a;background:#f3f6fa;--muted:#596b84;--line:#dce4ee;--accent:#315ad9;--dark:#101e34}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button,select{cursor:pointer}button:disabled,select:disabled{cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #9eb4ff;outline-offset:2px}[hidden]{display:none!important}
+.shell{display:grid;grid-template-columns:288px minmax(0,1fr);min-height:100vh}.sidebar{background:var(--dark);color:#f4f7ff;padding:30px 22px;min-width:0}.brand{display:flex;align-items:center;gap:12px;margin-bottom:40px}.brand-icon{width:39px;height:39px;border-radius:12px;background:#5876f2;display:flex;gap:3px;align-items:end;justify-content:center;padding-bottom:11px;box-shadow:0 5px 16px #040e2c80}.brand-icon i{display:block;width:4px;border-radius:4px;background:white}.brand-icon i:nth-child(1){height:8px}.brand-icon i:nth-child(2){height:13px}.brand-icon i:nth-child(3){height:17px}.brand strong{font-size:20px;letter-spacing:.01em}.sidebar h2{margin:0 0 19px;font-size:14px;color:#c7d3e8;letter-spacing:.06em}.sidebar label{display:block;margin:0 0 6px;font-size:13px;color:#d3dcee}.sidebar input,.sidebar select{width:100%;height:42px;border:1px solid #405371;border-radius:8px;background:#1c2e49;color:#f5f7ff;padding:0 11px}.sidebar input::placeholder{color:#a2b3cb}.field{margin-bottom:18px}.sidebar .field-top{display:flex;align-items:baseline;justify-content:space-between}.link-button{border:0;background:none;color:#b8c8ff;padding:0;font-size:13px}.link-button:hover{color:white}.link-button:disabled{opacity:.45}.sidebar .hint{min-height:1.5em;font-size:13px;color:#cfdbef;overflow-wrap:anywhere;margin:10px 0 0}.sidebar .hint:empty{display:none}.model-picker[hidden]{display:none}.model-picker{margin-top:9px}
+.main{padding:34px clamp(22px,4vw,54px) 48px;min-width:0;width:100%;max-width:1450px;margin:auto;align-self:start}.header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:23px}.header h1{font-size:clamp(27px,3vw,38px);line-height:1.15;margin:0;letter-spacing:-.035em}.status{font-size:13px;font-weight:650;padding:6px 11px;border-radius:30px;background:#e7edf7;color:#415673;max-width:50%;text-align:center}.status[data-tone=running]{background:#e4ebff;color:#2847aa}.status[data-tone=done]{background:#dff3ea;color:#1b6c50}.status[data-tone=error]{background:#ffebe7;color:#9d332a}
+.panel{border:1px solid var(--line);background:white;border-radius:16px;box-shadow:0 2px 6px #20345e06}.controls{padding:16px 18px 18px;margin-bottom:21px}.tests{display:flex;gap:5px;background:#edf2fa;border-radius:10px;padding:4px;width:max-content;max-width:100%;flex-wrap:wrap}.tests button{background:none;border:0;color:#475c78;font-weight:650;border-radius:7px;padding:7px 15px}.tests button[aria-pressed=true]{background:white;color:#2548b7;box-shadow:0 1px 4px #38508325}.tests button:disabled{opacity:.6}.settings{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin-top:16px}.settings label{display:grid;gap:4px;font-size:13px;font-weight:600;color:#485c78}.settings select{height:38px;padding:0 28px 0 10px;border:1px solid #cdd8e7;border-radius:8px;color:#233957;background:#fbfcff}.actions{display:flex;gap:8px;margin-left:auto}.btn{border:1px solid #d2dced;background:white;color:#334866;border-radius:8px;padding:8px 13px;font-weight:650}.btn:hover:not(:disabled){background:#edf2ff}.btn:disabled{opacity:.48}.primary{background:var(--accent);border-color:var(--accent);color:white;padding-inline:18px}.primary:hover:not(:disabled){background:#2348bf}.primary:focus-visible{outline-offset:3px}
+.cards{display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:12px;margin-bottom:16px}.metric{padding:15px 17px;min-width:0;min-height:91px}.metric:first-child{border-top:3px solid #4872ee;padding-top:13px}.metric-name{color:var(--muted);font-size:13px;font-weight:650}.metric-value{font-size:clamp(17px,2vw,25px);font-weight:720;line-height:1.3;overflow-wrap:anywhere;margin-top:8px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.metric:first-child .metric-value{color:#244bbd}.metric-value:empty::before{content:'—';color:#7789a3}
+.chart-panel{padding:18px 20px 20px}.chart-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px}.chart-head h2{font-size:17px;margin:0}.axis{display:flex;justify-content:space-between;margin:0 58px 3px 140px;color:#647692;font-size:11px;font-variant-numeric:tabular-nums}.chart{display:grid;gap:13px}.chart-row{display:grid;grid-template-columns:130px minmax(32px,1fr) 48px;gap:10px;align-items:center;min-height:27px}.bar-label{font-size:14px;font-weight:600;overflow-wrap:anywhere}.bar-track{height:15px;border-radius:5px;background:repeating-linear-gradient(to right,#e5ecf6 0 1px,transparent 1px 25%),#f3f6fb;overflow:hidden}.bar{height:100%;background:#466beb;border-radius:5px;min-width:0;transition:width 280ms ease}.chart-row:nth-child(2) .bar{background:#7792ee}.chart-row:nth-child(3) .bar{background:#9cb0f2}.chart-row:nth-child(4) .bar{background:#afc0f6}.bar-value{text-align:right;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;color:#2e4566}.empty{display:grid;place-content:center;text-align:center;min-height:155px;color:var(--muted);padding:14px;border:1px dashed #cdd9eb;border-radius:10px;background:#f8faff}.empty-bars{display:flex;justify-content:center;gap:5px;align-items:end;height:33px;margin-bottom:12px}.empty-bars i{width:8px;background:#b2c3f5;border-radius:3px;height:13px}.empty-bars i:nth-child(2){height:27px}.empty-bars i:nth-child(3){height:19px}.empty-bars i:nth-child(4){height:32px}
+.notes{margin:16px 0 0;color:#415575;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.error{background:#fff0ed;color:#922c23;border:1px solid #f5c7c0;border-radius:10px;padding:10px 14px;margin:0 0 16px;white-space:pre-wrap;overflow-wrap:anywhere}.details{margin-top:14px;padding:12px 16px}.details summary{cursor:pointer;font-weight:650;color:#314969}.details pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:48vh;overflow:auto;font:14px/1.6 Consolas,'Microsoft JhengHei UI',monospace;color:#304663;padding:12px;background:#f5f8fc;border-radius:8px}.preview{display:block;width:100%;height:320px;border:1px solid var(--line);border-radius:10px;background:white}
+@media(max-width:880px){.shell{grid-template-columns:230px minmax(0,1fr)}.sidebar{padding:23px 16px}.main{padding:23px 18px}.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.metric{padding-inline:10px}.controls{padding:12px}.actions{margin-left:0}.chart-panel{padding:15px}.axis{margin-left:106px}.chart-row{grid-template-columns:96px minmax(25px,1fr) 48px}}
+@media(max-width:640px){.shell{display:block}.sidebar{padding:18px}.brand{margin-bottom:16px}.sidebar h2{margin-bottom:9px}.field{margin-bottom:10px}.header h1{font-size:26px}.main{padding:18px}.metric-value{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.bar{transition:none}}
+.sidebar .remember-option{display:flex;align-items:center;gap:9px;font-size:14px;cursor:pointer}.sidebar .remember-option input{width:16px;height:16px;margin:0;accent-color:#7d9aff;cursor:pointer}
+.chart-panel .preview{height:clamp(280px,52vh,620px);margin-top:16px}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" aria-labelledby="connection">
+    <div class="brand"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span><strong>Codex Eval</strong></div>
+    <h2 id="connection">API 連線</h2>
+    <div class="field"><label for="base">Base URL</label><input id="base" type="url" placeholder="https://api.example.com/v1" autocomplete="off" spellcheck="false"></div>
+    <div class="field"><label for="key">API Key</label><input id="key" type="password" placeholder="貼上金鑰" autocomplete="off" spellcheck="false"></div>
+    <div class="field"><div class="field-top"><label for="model">模型 ID</label><button class="link-button" id="list" type="button">讀取模型</button></div><input id="model" value="gpt-6.1-sol" autocomplete="off" spellcheck="false"><select class="model-picker" id="models" aria-label="供應商模型清單" hidden></select><p class="hint" id="model-hint" role="status"></p></div>
+    <div class="field"><label for="mode">請求模式</label><select id="mode"><option value="standard">標準 Responses API</option><option value="lite">Codex Responses Lite</option></select></div>
+    <label class="remember-option"><input id="remember" type="checkbox" checked aria-describedby="settings-hint">記住 API 設定</label>
+    <p class="hint" id="settings-hint" role="status"></p>
+  </aside>
+  <main class="main">
+    <header class="header"><h1>模型測試</h1><span id="status" class="status" role="status">等待測試</span></header>
+    <section class="controls panel" aria-label="測試選項">
+      <div class="tests" role="group" aria-label="測試項目"><button type="button" data-test="0" aria-pressed="true">糖果題</button><button type="button" data-test="1" aria-pressed="false">指紋檢測</button><button type="button" data-test="2" aria-pressed="false">畫鵜鶘</button></div>
+      <div class="settings">
+        <label id="effort-field">推理強度<select id="effort"><option value="">預設</option><option>minimal</option><option>low</option><option>medium</option><option>high</option><option>xhigh</option></select></label>
+        <label id="runs-field">測試次數<select id="runs"></select></label>
+        <label id="variant-field" hidden>圖片版本<select id="variant"><option value="2">原版</option><option value="3">多合一版</option></select></label>
+        <div class="actions"><button class="btn" id="cancel" disabled>取消</button><button class="btn primary" id="start">開始測試</button></div>
+      </div>
+    </section>
+    <div id="error" class="error" role="alert" hidden></div>
+    <section class="cards" aria-label="結果概覽">
+      <div class="panel metric"><div class="metric-name">測試判定</div><div class="metric-value" id="verdict"></div></div>
+      <div class="panel metric"><div class="metric-name" id="metric-label">正確率</div><div class="metric-value" id="metric"></div></div>
+      <div class="panel metric"><div class="metric-name" id="sample-label">有效回答</div><div class="metric-value" id="sample"></div></div>
+    </section>
+    <section class="chart-panel panel" aria-labelledby="chart-title">
+      <div class="chart-head"><h2 id="chart-title">作答分布</h2></div>
+      <div id="axis" class="axis" aria-hidden="true" hidden><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+      <div id="chart" class="chart" hidden></div>
+      <div id="empty" class="empty"><div class="empty-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span id="empty-text">完成測試後顯示圖表</span></div>
+      <p id="notes" class="notes" hidden></p>
+      <iframe id="preview" class="preview" title="模型生成的 HTML 或 SVG" sandbox hidden></iframe>
+    </section>
+    <details class="panel details" id="details" hidden><summary>原始明細</summary><pre id="raw"></pre></details>
+  </main>
+</div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const tests = [...document.querySelectorAll('[data-test]')];
+const controls = [...document.querySelectorAll('input,select,[data-test],#list,#start')];
+const testLabels = [
+  {chart:'作答分布',metric:'正確率',sample:'有效回答'},
+  {chart:'候選模型歸因機率',metric:'歸因機率',sample:'有效題數'},
+  {chart:'生成圖片',metric:'圖片版本',sample:'測試模型'}
+];
+let selected = 0;
+let busy = false;
+let savedAPI = {Base: '', Remember: true, HasKey: false};
+for (let count = 1; count <= 10; count++) $('runs').add(new Option(String(count), String(count)));
+
+function apiConfig() {
+  return {Base: $('base').value, Key: $('key').value, Model: $('model').value.trim(), Lite: $('mode').value === 'lite'};
+}
+
+function canUseSavedKey(base) {
+  return savedAPI.HasKey && savedAPI.Base === base.trim();
+}
+
+function updateKeyPlaceholder() {
+  $('key').placeholder = canUseSavedKey($('base').value) ? '已儲存金鑰' : '貼上金鑰';
+}
+
+async function restoreAPI() {
+  setBusy(true);
+  $('cancel').disabled = true;
+  try {
+    savedAPI = await window.loadAPISettings();
+    $('base').value = savedAPI.Base;
+    if (savedAPI.Model) $('model').value = savedAPI.Model;
+    $('mode').value = savedAPI.Lite ? 'lite' : 'standard';
+    $('remember').checked = savedAPI.Remember;
+    updateKeyPlaceholder();
+    if (savedAPI.HasKey) $('settings-hint').textContent = '已從本機載入設定';
+  } catch (error) {
+    $('settings-hint').textContent = String(error);
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function saveAPI(config, remember) {
+  try {
+    savedAPI = await window.saveAPISettings(config, remember);
+    $('remember').checked = savedAPI.Remember;
+    if (savedAPI.HasKey && config.Key && $('key').value === config.Key) $('key').value = '';
+    updateKeyPlaceholder();
+    $('settings-hint').textContent = remember ? (savedAPI.HasKey ? 'API 設定已加密儲存' : '填入連線資料後儲存') : '已清除本機儲存的設定';
+  } catch (error) {
+    $('remember').checked = savedAPI.Remember;
+    $('settings-hint').textContent = String(error);
+  }
+}
+
+function saveConnectionChange() {
+  const config = apiConfig();
+  if ($('remember').checked && config.Base.trim() && (config.Key.trim() || canUseSavedKey(config.Base))) {
+    return saveAPI(config, true);
+  }
+}
+
+function status(text, tone = '') {
+  $('status').textContent = text;
+  $('status').dataset.tone = tone;
+}
+
+function showError(text = '') {
+  $('error').hidden = !text;
+  $('error').textContent = text;
+}
+
+function setBusy(value) {
+  busy = value;
+  for (const control of controls) control.disabled = value;
+  $('cancel').disabled = !value;
+}
+
+function showPreview(page) {
+  const frame = $('preview');
+  frame.hidden = !page;
+  if (page) {
+    frame.srcdoc = `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><style>html,body{margin:0}body{pointer-events:none}</style>${page}`;
+  } else {
+    frame.removeAttribute('srcdoc');
+  }
+}
+
+function showResult(result = {}, config = {}) {
+  const labels = testLabels[selected];
+  const bars = result.Bars || [];
+  $('verdict').textContent = result.Headline || '';
+  $('metric-label').textContent = labels.metric;
+  $('sample-label').textContent = labels.sample;
+  $('chart-title').textContent = result.ChartTitle || labels.chart;
+  $('metric').textContent = result.PrimaryMetric || '';
+  $('sample').textContent = result.SecondaryMetric || '';
+  if (selected === 2 && result.Page) {
+    $('metric').textContent = config.Test === 3 ? '多合一版' : '原版';
+    $('sample').textContent = config.Model;
+  }
+  const chart = $('chart');
+  chart.replaceChildren();
+  for (const data of bars) {
+    const row = document.createElement('div');
+    row.className = 'chart-row';
+    const label = document.createElement('span');
+    label.className = 'bar-label';
+    label.textContent = data.Label;
+    const track = document.createElement('div');
+    track.className = 'bar-track';
+    const fill = document.createElement('div');
+    fill.className = 'bar';
+    fill.style.width = `${Math.min(100, Math.max(0, data.Fraction * 100))}%`;
+    track.append(fill);
+    const value = document.createElement('span');
+    value.className = 'bar-value';
+    value.textContent = data.Value;
+    row.append(label, track, value);
+    chart.append(row);
+  }
+  chart.hidden = bars.length === 0;
+  $('axis').hidden = bars.length === 0;
+  $('empty').hidden = bars.length !== 0 || Boolean(result.Page);
+  $('empty-text').textContent = result.Headline ? '此結果沒有可繪製的資料' : '完成測試後顯示圖表';
+  $('notes').textContent = result.Text || '';
+  $('notes').hidden = !result.Text;
+  $('details').open = false;
+  $('details').hidden = !result.Details;
+  $('raw').textContent = result.Details || '';
+  showPreview(result.Page);
+}
+
+function choose(test) {
+  selected = test;
+  for (const button of tests) button.setAttribute('aria-pressed', String(Number(button.dataset.test) === selected));
+  $('effort-field').hidden = selected === 1;
+  $('runs-field').hidden = selected !== 0;
+  $('variant-field').hidden = selected !== 2;
+  showError();
+  showResult();
+  status('等待測試');
+}
+
+async function run(listing) {
+  if (busy) return;
+  const config = {
+    ...apiConfig(),
+    Test: selected === 2 ? Number($('variant').value) : selected,
+    Effort: $('effort').value, Runs: Number($('runs').value)
+  };
+  showError();
+  const hasKey = config.Key.trim() || canUseSavedKey(config.Base);
+  if (!config.Base.trim() || !hasKey || (!listing && !config.Model)) {
+    showError(listing ? '請填入 Base URL 和 API Key。' : '請填入 Base URL、API Key 和模型 ID。');
+    $(config.Base.trim() ? (hasKey ? 'model' : 'key') : 'base').focus();
+    return;
+  }
+  if (!listing) showResult();
+  else $('model-hint').textContent = '正在讀取模型…';
+  setBusy(true);
+  $('cancel').disabled = true;
+  status(listing ? '讀取模型中' : '正在連線…', 'running');
+  try {
+    if ($('remember').checked) await saveAPI(config, true);
+    await window.runJob(config, listing);
+    $('cancel').disabled = false;
+    let state = await window.readJob();
+    while (state.Busy) {
+      if (!listing || state.Canceled) status(state.Progress, 'running');
+      await new Promise(resolve => setTimeout(resolve, 165));
+      state = await window.readJob();
+    }
+    if (!listing) showResult(state.Result, config);
+    if (state.Canceled) {
+      status('已取消');
+      if (listing) $('model-hint').textContent = '';
+    } else if (state.Error) {
+      status('請求失敗', 'error');
+      showError(state.Error);
+      if (listing) $('model-hint').textContent = '可手動填入模型 ID。';
+    } else if (listing) {
+      const models = state.Models || [];
+      $('models').replaceChildren(new Option('從清單選擇模型', ''));
+      for (const model of models) $('models').add(new Option(model, model));
+      $('models').hidden = models.length === 0;
+      $('model-hint').textContent = models.length ? `已讀取 ${models.length} 個模型` : '供應商未列出模型，可手動填入。';
+      status('等待測試');
+    } else {
+      if (state.Result.Failed) {
+        status('未取得有效結果', 'error');
+        $('details').open = !$('details').hidden;
+      } else {
+        status('測試完成', 'done');
+      }
+    }
+  } catch (error) {
+    status('請求失敗', 'error');
+    showError(typeof error === 'string' ? error : error.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+for (const button of tests) button.onclick = () => choose(Number(button.dataset.test));
+for (const id of ['base', 'key', 'model', 'mode']) $(id).onchange = saveConnectionChange;
+$('base').oninput = updateKeyPlaceholder;
+$('remember').onchange = async () => {
+  $('remember').disabled = true;
+  await saveAPI(apiConfig(), $('remember').checked);
+  $('remember').disabled = busy;
+};
+$('model').onkeydown = event => { if (event.key === 'Enter') run(false); };
+$('models').onchange = event => {
+  if (event.target.value) {
+    $('model').value = event.target.value;
+    saveConnectionChange();
+  }
+};
+$('list').onclick = () => run(true);
+$('start').onclick = () => run(false);
+$('cancel').onclick = () => window.stopJob();
+restoreAPI();
+</script>
+</body>
+</html>

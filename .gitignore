@@ -1,0 +1,8 @@
+/.upstream-review/
+/.go-cache/
+/dist/
+.env
+.env.*
+!.env.example
+api-settings.dat
+api-settings-*.tmp
