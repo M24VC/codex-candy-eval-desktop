@@ -12,6 +12,8 @@ import (
 	"sort"
 	"strings"
 	"unicode"
+
+	"cpa-codex-candy-eval/internal/locale"
 )
 
 const responseLimit = 16 << 20
@@ -30,14 +32,14 @@ func connect(base, key string, lite bool) (credential, error) {
 	address, err := url.Parse(strings.TrimSpace(base))
 	if err != nil || address.Hostname() == "" || (address.Scheme != "https" && address.Scheme != "http") ||
 		address.User != nil || address.RawQuery != "" || address.Fragment != "" {
-		return credential{}, fmt.Errorf("請填入有效的 HTTP 或 HTTPS Base URL")
+		return credential{}, locale.Text{"Enter a valid HTTP or HTTPS Base URL.", "請填入有效的 HTTP 或 HTTPS Base URL", "请输入有效的 HTTP 或 HTTPS Base URL"}
 	}
 	parts := strings.Fields(key)
 	if len(parts) == 2 && strings.EqualFold(parts[0], "Bearer") {
 		parts = parts[1:]
 	}
 	if len(parts) != 1 || strings.EqualFold(parts[0], "Bearer") || strings.IndexFunc(parts[0], unicode.IsControl) >= 0 {
-		return credential{}, fmt.Errorf("請貼上供應商提供的完整 API Key，可保留 Bearer 前綴")
+		return credential{}, locale.Text{"Paste the full API key from your provider. The Bearer prefix is optional.", "請貼上供應商提供的完整 API Key，可保留 Bearer 前綴", "请粘贴服务商提供的完整 API Key，可保留 Bearer 前缀"}
 	}
 	return credential{ID: address.Host, key: parts[0], base: address, lite: lite}, nil
 }
@@ -70,7 +72,7 @@ func (auth credential) request(model, effort, instructions, prompt string) (any,
 func (auth credential) send(ctx context.Context, method, resource string, body io.Reader, headers http.Header) (*http.Response, error) {
 	request, err := http.NewRequestWithContext(ctx, method, auth.endpoint(resource), body)
 	if err != nil {
-		return nil, fmt.Errorf("無法建立 API 請求")
+		return nil, locale.Text{"Could not create the API request.", "無法建立 API 請求", "无法创建 API 请求"}
 	}
 	if headers != nil {
 		request.Header = headers.Clone()
@@ -81,7 +83,7 @@ func (auth credential) send(ctx context.Context, method, resource string, body i
 		if ctx.Err() != nil {
 			return nil, retryableError{context.Cause(ctx)}
 		}
-		return nil, retryableError{fmt.Errorf("無法連線至 API，請檢查 Base URL、網路及 TLS 憑證")}
+		return nil, retryableError{locale.Text{"Could not connect to the API. Check the Base URL, network, and TLS certificate.", "無法連線至 API，請檢查 Base URL、網路及 TLS 憑證", "无法连接 API，请检查 Base URL、网络和 TLS 证书"}}
 	}
 	if response.StatusCode >= 200 && response.StatusCode < 300 {
 		return response, nil
@@ -97,7 +99,12 @@ func (auth credential) send(ctx context.Context, method, resource string, body i
 	}
 	if response.StatusCode == http.StatusUnauthorized {
 		path := strings.ReplaceAll(request.URL.EscapedPath(), auth.key, "[API Key]")
-		return nil, fmt.Errorf("HTTP 401 · %s %s\r\n%.350s\r\n\r\n請確認 Base URL 屬於發行金鑰的服務，並從該服務的 API 金鑰頁面重新複製完整、仍有效的金鑰。", method, path, message)
+		heading := fmt.Sprintf("HTTP 401 · %s %s\r\n%.350s\r\n\r\n", method, path, message)
+		return nil, locale.Format(locale.Text{
+			"%sCheck that the Base URL belongs to the provider that issued the key, then copy a complete, valid key from its API keys page.",
+			"%s請確認 Base URL 屬於發行金鑰的服務，並從該服務的 API 金鑰頁面重新複製完整、仍有效的金鑰。",
+			"%s请确认 Base URL 属于签发密钥的服务，并从该服务的 API 密钥页面重新复制完整、仍有效的密钥。",
+		}, heading)
 	}
 	err = fmt.Errorf("HTTP %d · %.350s", response.StatusCode, message)
 	if response.StatusCode == http.StatusRequestTimeout || response.StatusCode >= 500 {
@@ -197,11 +204,11 @@ func readResponse(reader io.Reader) (out responseBody, err error) {
 			deltas.WriteString(event.Delta)
 		case "response.completed", "response.incomplete", "response.failed":
 			if len(event.Response) == 0 || event.Response[0] != '{' || json.Unmarshal(event.Response, &out) != nil {
-				return out, fmt.Errorf("模型返回了無效的完成事件")
+				return out, locale.Text{"The model returned an invalid completion event.", "模型傳回了無效的完成事件", "模型返回了无效的完成事件"}
 			}
 			status := strings.TrimPrefix(event.Type, "response.")
 			if out.Status != "" && out.Status != status {
-				return out, fmt.Errorf("模型完成事件與回應狀態不一致")
+				return out, locale.Text{"The completion event did not match the response status.", "模型完成事件與回應狀態不一致", "模型完成事件与响应状态不一致"}
 			}
 			out.Status = status
 			if len(out.Output) == 0 {
@@ -212,13 +219,13 @@ func readResponse(reader io.Reader) (out responseBody, err error) {
 			}
 			return out, nil
 		case "error":
-			return out, fmt.Errorf("模型串流返回錯誤：%.350s", bytes.TrimSpace(data))
+			return out, locale.Format(locale.Text{"Model stream error: %.350s", "模型串流錯誤：%.350s", "模型流式响应错误：%.350s"}, bytes.TrimSpace(data))
 		}
 	}
 	if err := scanner.Err(); err != nil {
 		return out, err
 	}
-	return out, fmt.Errorf("模型回應流在完成前中斷")
+	return out, locale.Text{"The model response stream ended before completion.", "模型回應串流在完成前中斷", "模型响应流在完成前中断"}
 }
 
 func Models(ctx context.Context, base, key string) ([]string, error) {
@@ -235,7 +242,7 @@ func Models(ctx context.Context, base, key string) ([]string, error) {
 		Data []struct{ ID string } `json:"data"`
 	}
 	if json.NewDecoder(io.LimitReader(response.Body, responseLimit)).Decode(&list) != nil {
-		return nil, fmt.Errorf("無法讀取模型清單，請手動填入模型 ID")
+		return nil, locale.Text{"Could not read the model list. Enter a model ID manually.", "無法讀取模型清單，請手動填入模型 ID", "无法读取模型列表，请手动输入模型 ID"}
 	}
 	var models []string
 	for _, model := range list.Data {

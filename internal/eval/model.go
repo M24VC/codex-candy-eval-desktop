@@ -3,12 +3,13 @@ package eval
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"slices"
 	"strings"
 	"time"
 	"unicode"
+
+	"cpa-codex-candy-eval/internal/locale"
 )
 
 // usage counts the tokens of one or more model responses.
@@ -59,7 +60,7 @@ func askCodex(ctx context.Context, auth credential, model, effort, instructions,
 		effort = ""
 	}
 	body, headers := auth.request(model, effort, instructions, prompt)
-	timeout := fmt.Errorf("模型 %d 分钟内未完成回答，已中断请求", int(limit.Minutes()))
+	timeout := locale.Format(locale.Text{"The model did not finish within %d minutes. The request was canceled.", "模型未在 %d 分鐘內完成回答，已中斷請求", "模型未在 %d 分钟内完成回答，已中断请求"}, int(limit.Minutes()))
 	for delay := retryDelay; ; delay *= 2 {
 		if err = ctx.Err(); err != nil {
 			return
@@ -105,7 +106,7 @@ func executeModel(ctx context.Context, auth credential, model string, body any, 
 func answerOf(out responseBody) (result modelResponse, err error) {
 	result.usage = out.tokenUsage()
 	if !out.completed() {
-		return result, fmt.Errorf("模型响应未完成（%s）：%s", out.Status, out.Error)
+		return result, locale.Format(locale.Text{"Incomplete model response (%s): %s", "模型回應未完成（%s）：%s", "模型响应未完成（%s）：%s"}, out.Status, out.Error)
 	}
 	var answer strings.Builder
 	for _, item := range out.Output {
@@ -121,9 +122,9 @@ func answerOf(out responseBody) (result modelResponse, err error) {
 	if strings.TrimSpace(answer.String()) == "" {
 		// Codex turns list tools, and items such as function_call or custom_tool_call request one.
 		if slices.ContainsFunc(out.Output, func(item responseItem) bool { return strings.HasSuffix(item.Type, "_call") }) {
-			return result, fmt.Errorf("模型调用了工具，没有直接回答")
+			return result, locale.Text{"The model called a tool without answering directly.", "模型呼叫了工具，沒有直接回答", "模型调用了工具，没有直接回答"}
 		}
-		return result, fmt.Errorf("模型未返回文本")
+		return result, locale.Text{"The model returned no text.", "模型未傳回文字", "模型未返回文本"}
 	}
 	result.Answer = answer.String()
 	return result, nil

@@ -44,9 +44,9 @@ New-Item -ItemType Directory -Force dist | Out-Null
 go build -trimpath -ldflags '-s -w -H=windowsgui' -o dist/CodexCandyEval-InlinePreview.exe ./cmd/candy-eval
 ```
 
-1. Open `dist/CodexCandyEval-InlinePreview.exe`. The app UI uses Traditional Chinese.
+1. Open `dist/CodexCandyEval-InlinePreview.exe`. Use **Language** in the sidebar to switch between English, Traditional Chinese, and Simplified Chinese. The app uses your Windows locale on first launch and remembers your choice independently of the API settings.
 2. Enter your **Base URL** and **API Key**. A bare host such as `https://api.example.com` uses `/v1/responses`. You can also supply a base such as `https://api.example.com/v1` or a full `/responses` endpoint.
-3. Enter a model ID or click **讀取模型** (Load models). Choose a test and click **開始測試** (Start test).
+3. Enter a model ID or click **Load models**. Choose a test and click **Start test**.
 
 **Standard Responses API** is the default. Providers that support **Codex Responses Lite** can use that mode to send the same Codex context as the upstream plugin. Tests use your provider quota. SIWC detection is available in the upstream plugin because it depends on CPA's Codex OAuth binding and routing.
 

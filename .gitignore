@@ -1,6 +1,7 @@
 /.upstream-review/
 /.go-cache/
 /dist/
+/magpie-codex-eval/
 .env
 .env.*
 !.env.example

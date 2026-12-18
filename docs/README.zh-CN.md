@@ -44,15 +44,15 @@ New-Item -ItemType Directory -Force dist | Out-Null
 go build -trimpath -ldflags '-s -w -H=windowsgui' -o dist/CodexCandyEval-InlinePreview.exe ./cmd/candy-eval
 ```
 
-1. 双击生成的 `dist/CodexCandyEval-InlinePreview.exe`。
+1. 双击生成的 `dist/CodexCandyEval-InlinePreview.exe`。左侧的 **界面语言**可切换英文、繁体中文和简体中文。首次启动时会根据 Windows 语言环境选择，之后会单独记住语言设置。
 2. 填写 **Base URL** 和 **API Key**。Base URL 可以是 `https://api.example.com`、`https://api.example.com/v1` 或完整的 `/responses` 端点。仅填写域名时，程序使用 `/v1/responses`。
-3. 手动输入模型 ID，也可以点击 **讀取模型**（读取模型）获取列表。选好测试后点击 **開始測試**（开始测试）。
+3. 手动输入模型 ID，也可以点击 **读取模型**获取列表。选好测试后点击 **开始测试**。
 
 默认使用 **标准 Responses API**。服务商支持时，可以切换至 **Codex Responses Lite**，发送与原插件相同的 Codex 上下文。测试会使用服务商的额度。SIWC 检测需要 CPA 的 Codex OAuth 绑定与路由，可在原插件中使用。
 
 ### 本地设置
 
-**記住 API 設定**（记住 API 设置）默认开启。程序使用当前 Windows 账户加密 Base URL、API Key、模型 ID 与请求模式，并保存在 `%LOCALAPPDATA%\CodexCandyEval\api-settings.dat`。取消勾选可清除已保存的连接信息。遇到 HTTP 401 时，请确认 Base URL 和密钥由同一家服务商提供。
+**记住 API 设置**默认开启。程序使用当前 Windows 账户加密 Base URL、API Key、模型 ID 与请求模式，并保存在 `%LOCALAPPDATA%\CodexCandyEval\api-settings.dat`。取消勾选可清除已保存的连接信息。遇到 HTTP 401 时，请确认 Base URL 和密钥由同一家服务商提供。
 
 ## 开发与反馈
 

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src about:; img-src data:; base-uri 'none'; form-action 'none'">
-<title>Codex 測試儀表板</title>
+<title>Codex Evaluation Dashboard</title>
 <style>
 :root{font:15px/1.55 'Segoe UI','Microsoft JhengHei UI',sans-serif;color:#17243a;background:#f3f6fa;--muted:#596b84;--line:#dce4ee;--accent:#315ad9;--dark:#101e34}
 *{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button,select{cursor:pointer}button:disabled,select:disabled{cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #9eb4ff;outline-offset:2px}[hidden]{display:none!important}
@@ -25,56 +25,88 @@
 <div class="shell">
   <aside class="sidebar" aria-labelledby="connection">
     <div class="brand"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span><strong>Codex Eval</strong></div>
-    <h2 id="connection">API 連線</h2>
+    <div class="field"><label for="language" data-ui="language">Language</label><select id="language"><option value="en">English</option><option value="zh-Hant">繁體中文</option><option value="zh-Hans">简体中文</option></select><p class="hint" id="language-hint" role="status"></p></div>
+    <h2 id="connection" data-ui="connection">API connection</h2>
     <div class="field"><label for="base">Base URL</label><input id="base" type="url" placeholder="https://api.example.com/v1" autocomplete="off" spellcheck="false"></div>
-    <div class="field"><label for="key">API Key</label><input id="key" type="password" placeholder="貼上金鑰" autocomplete="off" spellcheck="false"></div>
-    <div class="field"><div class="field-top"><label for="model">模型 ID</label><button class="link-button" id="list" type="button">讀取模型</button></div><input id="model" value="gpt-6.1-sol" autocomplete="off" spellcheck="false"><select class="model-picker" id="models" aria-label="供應商模型清單" hidden></select><p class="hint" id="model-hint" role="status"></p></div>
-    <div class="field"><label for="mode">請求模式</label><select id="mode"><option value="standard">標準 Responses API</option><option value="lite">Codex Responses Lite</option></select></div>
-    <label class="remember-option"><input id="remember" type="checkbox" checked aria-describedby="settings-hint">記住 API 設定</label>
+    <div class="field"><label for="key">API Key</label><input id="key" type="password" placeholder="Paste your API key" autocomplete="off" spellcheck="false"></div>
+    <div class="field"><div class="field-top"><label for="model" data-ui="model">Model ID</label><button class="link-button" id="list" type="button" data-ui="loadModels">Load models</button></div><input id="model" value="gpt-6.1-sol" autocomplete="off" spellcheck="false"><select class="model-picker" id="models" aria-label="Available models" data-ui-label="availableModels" hidden></select><p class="hint" id="model-hint" role="status"></p></div>
+    <div class="field"><label for="mode" data-ui="requestMode">Request mode</label><select id="mode"><option value="standard" data-ui="standard">Standard Responses API</option><option value="lite">Codex Responses Lite</option></select></div>
+    <label class="remember-option"><input id="remember" type="checkbox" checked aria-describedby="settings-hint"><span data-ui="remember">Remember API settings</span></label>
     <p class="hint" id="settings-hint" role="status"></p>
   </aside>
   <main class="main">
-    <header class="header"><h1>模型測試</h1><span id="status" class="status" role="status">等待測試</span></header>
-    <section class="controls panel" aria-label="測試選項">
-      <div class="tests" role="group" aria-label="測試項目"><button type="button" data-test="0" aria-pressed="true">糖果題</button><button type="button" data-test="1" aria-pressed="false">指紋檢測</button><button type="button" data-test="2" aria-pressed="false">畫鵜鶘</button></div>
+    <header class="header"><h1 data-ui="evaluations">Model evaluation</h1><span id="status" class="status" role="status">Ready</span></header>
+    <section class="controls panel" aria-label="Test options" data-ui-label="options">
+      <div class="tests" role="group" aria-label="Evaluations" data-ui-label="tests"><button type="button" data-test="0" data-ui="candy" aria-pressed="true">Candy benchmark</button><button type="button" data-test="1" data-ui="fingerprint" aria-pressed="false">Fingerprint detection</button><button type="button" data-test="2" data-ui="pelican" aria-pressed="false">Draw a pelican</button></div>
       <div class="settings">
-        <label id="effort-field">推理強度<select id="effort"><option value="">預設</option><option>minimal</option><option>low</option><option>medium</option><option>high</option><option>xhigh</option></select></label>
-        <label id="runs-field">測試次數<select id="runs"></select></label>
-        <label id="variant-field" hidden>圖片版本<select id="variant"><option value="2">原版</option><option value="3">多合一版</option></select></label>
-        <div class="actions"><button class="btn" id="cancel" disabled>取消</button><button class="btn primary" id="start">開始測試</button></div>
+        <label id="effort-field"><span data-ui="reasoning">Reasoning effort</span><select id="effort"><option value="" data-ui="defaultEffort">Default</option><option value="minimal" data-ui="minimal">Minimal</option><option value="low" data-ui="low">Low</option><option value="medium" data-ui="medium">Medium</option><option value="high" data-ui="high">High</option><option value="xhigh" data-ui="xhigh">Extra high</option></select></label>
+        <label id="runs-field"><span data-ui="runs">Rounds</span><select id="runs"></select></label>
+        <label id="variant-field" hidden><span data-ui="variant">Artwork version</span><select id="variant"><option value="2" data-ui="original">Original</option><option value="3" data-ui="combined">All-in-one</option></select></label>
+        <div class="actions"><button class="btn" id="cancel" data-ui="cancel" disabled>Cancel</button><button class="btn primary" id="start" data-ui="start">Start test</button></div>
       </div>
     </section>
     <div id="error" class="error" role="alert" hidden></div>
-    <section class="cards" aria-label="結果概覽">
-      <div class="panel metric"><div class="metric-name">測試判定</div><div class="metric-value" id="verdict"></div></div>
-      <div class="panel metric"><div class="metric-name" id="metric-label">正確率</div><div class="metric-value" id="metric"></div></div>
-      <div class="panel metric"><div class="metric-name" id="sample-label">有效回答</div><div class="metric-value" id="sample"></div></div>
+    <section class="cards" aria-label="Results overview" data-ui-label="results">
+      <div class="panel metric"><div class="metric-name" data-ui="verdict">Verdict</div><div class="metric-value" id="verdict"></div></div>
+      <div class="panel metric"><div class="metric-name" id="metric-label">Accuracy</div><div class="metric-value" id="metric"></div></div>
+      <div class="panel metric"><div class="metric-name" id="sample-label">Valid answers</div><div class="metric-value" id="sample"></div></div>
     </section>
     <section class="chart-panel panel" aria-labelledby="chart-title">
-      <div class="chart-head"><h2 id="chart-title">作答分布</h2></div>
+      <div class="chart-head"><h2 id="chart-title">Answer breakdown</h2></div>
       <div id="axis" class="axis" aria-hidden="true" hidden><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
       <div id="chart" class="chart" hidden></div>
-      <div id="empty" class="empty"><div class="empty-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span id="empty-text">完成測試後顯示圖表</span></div>
+      <div id="empty" class="empty"><div class="empty-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span id="empty-text">The chart appears after the test completes</span></div>
       <p id="notes" class="notes" hidden></p>
-      <iframe id="preview" class="preview" title="模型生成的 HTML 或 SVG" sandbox hidden></iframe>
+      <iframe id="preview" class="preview" title="Model-generated HTML or SVG" data-ui-title="preview" sandbox hidden></iframe>
     </section>
-    <details class="panel details" id="details" hidden><summary>原始明細</summary><pre id="raw"></pre></details>
+    <details class="panel details" id="details" hidden><summary data-ui="raw">Raw details</summary><pre id="raw"></pre></details>
   </main>
 </div>
 <script>
 'use strict';
+/* UI translations */
 const $ = id => document.getElementById(id);
 const tests = [...document.querySelectorAll('[data-test]')];
 const controls = [...document.querySelectorAll('input,select,[data-test],#list,#start')];
 const testLabels = [
-  {chart:'作答分布',metric:'正確率',sample:'有效回答'},
-  {chart:'候選模型歸因機率',metric:'歸因機率',sample:'有效題數'},
-  {chart:'生成圖片',metric:'圖片版本',sample:'測試模型'}
+  {chart:'breakdown',metric:'accuracy',sample:'validAnswers'},
+  {chart:'candidates',metric:'attribution',sample:'validSamples'},
+  {chart:'artwork',metric:'variant',sample:'testModel'}
 ];
+const languageIndex = new Map([['en', 0], ['zh-Hant', 1], ['zh-Hans', 2]]);
+let language = 'en';
+let shownResult = {};
+let shownConfig = {};
+const messages = new Map([['status', {value: 'waiting'}]]);
 let selected = 0;
 let busy = false;
 let savedAPI = {Base: '', Remember: true, HasKey: false};
 for (let count = 1; count <= 10; count++) $('runs').add(new Option(String(count), String(count)));
+
+function translate(value, count) {
+  const entry = Array.isArray(value) ? value : Object.hasOwn(ui, value) ? ui[value] : null;
+  const text = entry ? entry[languageIndex.get(language)] : (value || '');
+  return count === undefined ? text : text.replace('{count}', String(count));
+}
+
+function message(id, value, count) {
+  messages.set(id, {value, count});
+  $(id).textContent = translate(value, count);
+}
+
+function displayLanguage(next) {
+  language = languageIndex.has(next) ? next : 'en';
+  $('language').value = language;
+  document.documentElement.lang = language;
+  document.title = translate('dashboard');
+  for (const element of document.querySelectorAll('[data-ui]')) element.textContent = translate(element.dataset.ui);
+  for (const element of document.querySelectorAll('[data-ui-label]')) element.setAttribute('aria-label', translate(element.dataset.uiLabel));
+  for (const element of document.querySelectorAll('[data-ui-title]')) element.title = translate(element.dataset.uiTitle);
+  for (const [id, {value, count}] of messages) $(id).textContent = translate(value, count);
+  $('error').hidden = !$('error').textContent;
+  updateKeyPlaceholder();
+  showResult(shownResult, shownConfig, true);
+}
 
 function apiConfig() {
   return {Base: $('base').value, Key: $('key').value, Model: $('model').value.trim(), Lite: $('mode').value === 'lite'};
@@ -85,22 +117,25 @@ function canUseSavedKey(base) {
 }
 
 function updateKeyPlaceholder() {
-  $('key').placeholder = canUseSavedKey($('base').value) ? '已儲存金鑰' : '貼上金鑰';
+  $('key').placeholder = translate(canUseSavedKey($('base').value) ? 'savedKey' : 'pasteKey');
 }
 
 async function restoreAPI() {
   setBusy(true);
   $('cancel').disabled = true;
   try {
+    displayLanguage(await window.loadLanguage());
     savedAPI = await window.loadAPISettings();
     $('base').value = savedAPI.Base;
     if (savedAPI.Model) $('model').value = savedAPI.Model;
     $('mode').value = savedAPI.Lite ? 'lite' : 'standard';
     $('remember').checked = savedAPI.Remember;
     updateKeyPlaceholder();
-    if (savedAPI.HasKey) $('settings-hint').textContent = '已從本機載入設定';
+    if (savedAPI.HasKey || translate(savedAPI.Error)) {
+      message('settings-hint', savedAPI.HasKey ? 'loadedSettings' : savedAPI.Error);
+    }
   } catch (error) {
-    $('settings-hint').textContent = String(error);
+    message('settings-hint', String(error));
   } finally {
     setBusy(false);
   }
@@ -112,10 +147,10 @@ async function saveAPI(config, remember) {
     $('remember').checked = savedAPI.Remember;
     if (savedAPI.HasKey && config.Key && $('key').value === config.Key) $('key').value = '';
     updateKeyPlaceholder();
-    $('settings-hint').textContent = remember ? (savedAPI.HasKey ? 'API 設定已加密儲存' : '填入連線資料後儲存') : '已清除本機儲存的設定';
+    message('settings-hint', remember ? (savedAPI.HasKey ? 'savedSettings' : 'pendingSettings') : 'clearedSettings');
   } catch (error) {
     $('remember').checked = savedAPI.Remember;
-    $('settings-hint').textContent = String(error);
+    message('settings-hint', String(error));
   }
 }
 
@@ -127,13 +162,13 @@ function saveConnectionChange() {
 }
 
 function status(text, tone = '') {
-  $('status').textContent = text;
+  message('status', text);
   $('status').dataset.tone = tone;
 }
 
 function showError(text = '') {
-  $('error').hidden = !text;
-  $('error').textContent = text;
+  message('error', text);
+  $('error').hidden = !$('error').textContent;
 }
 
 function setBusy(value) {
@@ -146,24 +181,27 @@ function showPreview(page) {
   const frame = $('preview');
   frame.hidden = !page;
   if (page) {
-    frame.srcdoc = `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><style>html,body{margin:0}body{pointer-events:none}</style>${page}`;
+    const source = `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><style>html,body{margin:0}body{pointer-events:none}</style>${page}`;
+    if (frame.srcdoc !== source) frame.srcdoc = source;
   } else {
     frame.removeAttribute('srcdoc');
   }
 }
 
-function showResult(result = {}, config = {}) {
+function showResult(result = {}, {Test, Model} = {}, keepDetails = false) {
+  shownResult = result;
+  shownConfig = {Test, Model};
   const labels = testLabels[selected];
   const bars = result.Bars || [];
-  $('verdict').textContent = result.Headline || '';
-  $('metric-label').textContent = labels.metric;
-  $('sample-label').textContent = labels.sample;
-  $('chart-title').textContent = result.ChartTitle || labels.chart;
+  $('verdict').textContent = translate(result.Headline);
+  $('metric-label').textContent = translate(labels.metric);
+  $('sample-label').textContent = translate(labels.sample);
+  $('chart-title').textContent = translate(result.ChartTitle) || translate(labels.chart);
   $('metric').textContent = result.PrimaryMetric || '';
   $('sample').textContent = result.SecondaryMetric || '';
   if (selected === 2 && result.Page) {
-    $('metric').textContent = config.Test === 3 ? '多合一版' : '原版';
-    $('sample').textContent = config.Model;
+    $('metric').textContent = translate(Test === 3 ? 'combined' : 'original');
+    $('sample').textContent = Model;
   }
   const chart = $('chart');
   chart.replaceChildren();
@@ -172,7 +210,7 @@ function showResult(result = {}, config = {}) {
     row.className = 'chart-row';
     const label = document.createElement('span');
     label.className = 'bar-label';
-    label.textContent = data.Label;
+    label.textContent = translate(data.Label);
     const track = document.createElement('div');
     track.className = 'bar-track';
     const fill = document.createElement('div');
@@ -181,19 +219,19 @@ function showResult(result = {}, config = {}) {
     track.append(fill);
     const value = document.createElement('span');
     value.className = 'bar-value';
-    value.textContent = data.Value;
+    value.textContent = translate(data.Value);
     row.append(label, track, value);
     chart.append(row);
   }
   chart.hidden = bars.length === 0;
   $('axis').hidden = bars.length === 0;
   $('empty').hidden = bars.length !== 0 || Boolean(result.Page);
-  $('empty-text').textContent = result.Headline ? '此結果沒有可繪製的資料' : '完成測試後顯示圖表';
-  $('notes').textContent = result.Text || '';
-  $('notes').hidden = !result.Text;
-  $('details').open = false;
-  $('details').hidden = !result.Details;
-  $('raw').textContent = result.Details || '';
+  $('empty-text').textContent = translate(translate(result.Headline) ? 'noChart' : 'pendingChart');
+  $('notes').textContent = translate(result.Text);
+  $('notes').hidden = !$('notes').textContent;
+  if (!keepDetails) $('details').open = false;
+  $('raw').textContent = translate(result.Details);
+  $('details').hidden = !$('raw').textContent;
   showPreview(result.Page);
 }
 
@@ -205,7 +243,7 @@ function choose(test) {
   $('variant-field').hidden = selected !== 2;
   showError();
   showResult();
-  status('等待測試');
+  status('waiting');
 }
 
 async function run(listing) {
@@ -218,15 +256,15 @@ async function run(listing) {
   showError();
   const hasKey = config.Key.trim() || canUseSavedKey(config.Base);
   if (!config.Base.trim() || !hasKey || (!listing && !config.Model)) {
-    showError(listing ? '請填入 Base URL 和 API Key。' : '請填入 Base URL、API Key 和模型 ID。');
+    showError(listing ? 'missingConnection' : 'missingConfig');
     $(config.Base.trim() ? (hasKey ? 'model' : 'key') : 'base').focus();
     return;
   }
   if (!listing) showResult();
-  else $('model-hint').textContent = '正在讀取模型…';
+  else message('model-hint', 'loadingModels');
   setBusy(true);
   $('cancel').disabled = true;
-  status(listing ? '讀取模型中' : '正在連線…', 'running');
+  status(listing ? 'loadingModels' : 'connecting', 'running');
   try {
     if ($('remember').checked) await saveAPI(config, true);
     await window.runJob(config, listing);
@@ -239,29 +277,31 @@ async function run(listing) {
     }
     if (!listing) showResult(state.Result, config);
     if (state.Canceled) {
-      status('已取消');
-      if (listing) $('model-hint').textContent = '';
-    } else if (state.Error) {
-      status('請求失敗', 'error');
+      status('canceled');
+      if (listing) message('model-hint', '');
+    } else if (translate(state.Error)) {
+      status('failed', 'error');
       showError(state.Error);
-      if (listing) $('model-hint').textContent = '可手動填入模型 ID。';
+      if (listing) message('model-hint', 'enterModelManually');
     } else if (listing) {
       const models = state.Models || [];
-      $('models').replaceChildren(new Option('從清單選擇模型', ''));
+      const placeholder = new Option(translate('chooseModel'), '');
+      placeholder.dataset.ui = 'chooseModel';
+      $('models').replaceChildren(placeholder);
       for (const model of models) $('models').add(new Option(model, model));
       $('models').hidden = models.length === 0;
-      $('model-hint').textContent = models.length ? `已讀取 ${models.length} 個模型` : '供應商未列出模型，可手動填入。';
-      status('等待測試');
+      message('model-hint', models.length ? 'loadedModels' : 'noModels', models.length);
+      status('waiting');
     } else {
       if (state.Result.Failed) {
-        status('未取得有效結果', 'error');
+        status('noResult', 'error');
         $('details').open = !$('details').hidden;
       } else {
-        status('測試完成', 'done');
+        status('completed', 'done');
       }
     }
   } catch (error) {
-    status('請求失敗', 'error');
+    status('failed', 'error');
     showError(typeof error === 'string' ? error : error.message);
   } finally {
     setBusy(false);
@@ -269,6 +309,16 @@ async function run(listing) {
 }
 
 for (const button of tests) button.onclick = () => choose(Number(button.dataset.test));
+$('language').onchange = async () => {
+  const next = $('language').value;
+  displayLanguage(next);
+  message('language-hint', '');
+  try {
+    if (!await window.saveLanguage(next)) message('language-hint', 'languageSaveFailed');
+  } catch {
+    message('language-hint', 'languageSaveFailed');
+  }
+};
 for (const id of ['base', 'key', 'model', 'mode']) $(id).onchange = saveConnectionChange;
 $('base').oninput = updateKeyPlaceholder;
 $('remember').onchange = async () => {

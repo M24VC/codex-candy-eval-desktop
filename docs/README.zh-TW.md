@@ -44,7 +44,7 @@ New-Item -ItemType Directory -Force dist | Out-Null
 go build -trimpath -ldflags '-s -w -H=windowsgui' -o dist/CodexCandyEval-InlinePreview.exe ./cmd/candy-eval
 ```
 
-1. 雙擊產生的 `dist/CodexCandyEval-InlinePreview.exe`。
+1. 雙擊產生的 `dist/CodexCandyEval-InlinePreview.exe`。左側的 **介面語言**可切換英文、繁體中文和簡體中文。首次開啟時會依 Windows 語系選擇，之後會獨立記住語言設定。
 2. 填入 **Base URL** 與 **API Key**。Base URL 可使用 `https://api.example.com`、`https://api.example.com/v1` 或完整的 `/responses` 端點。只填網域時會使用 `/v1/responses`。
 3. 手動填入模型 ID，或用 **讀取模型**查詢供應商支援的模型，再選擇測試並按 **開始測試**。
 

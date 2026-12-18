@@ -3,7 +3,6 @@ package main
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -11,6 +10,7 @@ import (
 	"unsafe"
 
 	"cpa-codex-candy-eval/internal/eval"
+	"cpa-codex-candy-eval/internal/locale"
 	"golang.org/x/sys/windows"
 )
 
@@ -30,17 +30,19 @@ type apiSettings struct {
 	remember bool
 }
 
+var settingsDirectoryError = locale.Text{"The Windows local settings folder is unavailable.", "無法取得 Windows 本機設定資料夾。", "无法获取 Windows 本地设置文件夹。"}
+
 func openAPISettings(path string) (apiSettings, error) {
 	settings := apiSettings{path: path, remember: true}
 	if path == "" {
-		return settings, fmt.Errorf("無法取得 Windows 本機設定資料夾。")
+		return settings, settingsDirectoryError
 	}
 	ciphertext, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return settings, nil
 	}
 	if err != nil {
-		return settings, fmt.Errorf("無法讀取已儲存的 API 設定。")
+		return settings, locale.Text{"Could not read the saved API settings.", "無法讀取已儲存的 API 設定。", "无法读取已保存的 API 设置。"}
 	}
 	if len(ciphertext) == 0 {
 		settings.remember = false
@@ -48,12 +50,12 @@ func openAPISettings(path string) (apiSettings, error) {
 	}
 	data, err := protectSettings(ciphertext, false)
 	if err != nil {
-		return settings, fmt.Errorf("無法解密已儲存的 API 設定，請重新輸入。")
+		return settings, locale.Text{"Could not decrypt the saved API settings. Enter them again.", "無法解密已儲存的 API 設定，請重新輸入。", "无法解密已保存的 API 设置，请重新输入。"}
 	}
 	defer clear(data)
 	var saved savedAPI
 	if err := json.Unmarshal(data, &saved); err != nil {
-		return settings, fmt.Errorf("無法讀取已儲存的 API 設定，請重新輸入。")
+		return settings, locale.Text{"Could not read the saved API settings. Enter them again.", "無法讀取已儲存的 API 設定，請重新輸入。", "无法读取已保存的 API 设置，请重新输入。"}
 	}
 	settings.value = saved
 	return settings, nil
@@ -73,7 +75,7 @@ func (settings *apiSettings) withKey(config eval.Config) eval.Config {
 
 func (settings *apiSettings) save(config eval.Config, remember bool) (apiSettingsView, error) {
 	if settings.path == "" {
-		return settings.view(), fmt.Errorf("無法取得 Windows 本機設定資料夾。")
+		return settings.view(), settingsDirectoryError
 	}
 	var next savedAPI
 	var ciphertext []byte
@@ -90,11 +92,11 @@ func (settings *apiSettings) save(config eval.Config, remember bool) (apiSetting
 		defer clear(data)
 		ciphertext, err = protectSettings(data, true)
 		if err != nil {
-			return settings.view(), fmt.Errorf("無法加密 API 設定。")
+			return settings.view(), locale.Text{"Could not encrypt the API settings.", "無法加密 API 設定。", "无法加密 API 设置。"}
 		}
 	}
 	if err := replaceSettingsFile(settings.path, ciphertext); err != nil {
-		return settings.view(), fmt.Errorf("無法更新本機的 API 設定。")
+		return settings.view(), locale.Text{"Could not update the local API settings.", "無法更新本機的 API 設定。", "无法更新本地 API 设置。"}
 	}
 	settings.value, settings.remember = next, remember
 	return settings.view(), nil
