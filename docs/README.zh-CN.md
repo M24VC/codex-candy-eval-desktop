@@ -28,7 +28,7 @@
 | 测试 | 结果 |
 | --- | --- |
 | 糖果题 | 每次运行 1 至 10 轮，显示正确率、答题分布及原始回答。 |
-| 指纹检测 | 并行发送三道挑战。完整采样时显示前四个候选模型的归因概率，结果受参考库覆盖范围和样本影响。 |
+| 指纹检测 | 并行发送三道挑战，使用内置 84 模型参考库与过渡序列重排。完整采样时显示前四个候选模型的归因概率；指纹页可直接更新官方参考库。 |
 | 画鹈鹕 | 提供原版与多合一版，完成后在结果下方预览 HTML 或 SVG。预览支持 CSS 和 SVG 动画，停用模型生成的 JavaScript。 |
 
 ## 快速开始
@@ -54,6 +54,10 @@ go build -trimpath -ldflags '-s -w -H=windowsgui' -o dist/CodexCandyEval-InlineP
 
 **记住 API 设置**默认开启。程序使用当前 Windows 账户加密 Base URL、API Key、模型 ID 与请求模式，并保存在 `%LOCALAPPDATA%\CodexCandyEval\api-settings.dat`。取消勾选可清除已保存的连接信息。遇到 HTTP 401 时，请确认 Base URL 和密钥由同一家服务商提供。
 
+### 指纹参考库更新
+
+程序内置 2026-12-18 的 Dubias 参考库与新版短名单重排。切换到 **指纹检测** 后，点击 **更新参考库** 可向 Dubias 官方来源检查更新；下载后会验证数据结构、SHA-256、模型列表与校准参数，再保存到 `%LOCALAPPDATA%\CodexCandyEval\fingerprint-data.bin`。离线时仍使用内置版本，更新过程不会发送 API Key 或 Base URL。
+
 ## 开发与反馈
 
 - `cmd/candy-eval` 包含 Windows 桌面程序和仪表板。
@@ -64,4 +68,4 @@ go build -trimpath -ldflags '-s -w -H=windowsgui' -o dist/CodexCandyEval-InlineP
 
 ## 来源与许可
 
-题组、评分和桌面改编基于 [haowang02/cpa-plugin-codex-candy-eval](https://github.com/haowang02/cpa-plugin-codex-candy-eval/tree/33d580559423cb0f2a6cf35bc2f3e0b1b5863416)。指纹算法和数据来自 [Ikaleio/dubias](https://github.com/Ikaleio/dubias)。许可和原始版权声明见 [MIT License](../LICENSE) 与[指纹数据许可](../internal/fingerprint/data/LICENSE)。
+题组、评分和桌面改编基于 [haowang02/cpa-plugin-codex-candy-eval](https://github.com/haowang02/cpa-plugin-codex-candy-eval/tree/33d580559423cb0f2a6cf35bc2f3e0b1b5863416)。指纹算法和数据来自 [Ikaleio/dubias](https://github.com/Ikaleio/dubias/tree/9db0f219503bbad738f98d26624992486e47108a)。许可和原始版权声明见 [MIT License](../LICENSE) 与[指纹数据许可](../internal/fingerprint/data/LICENSE)。

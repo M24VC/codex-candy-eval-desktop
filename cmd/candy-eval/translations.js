@@ -60,5 +60,11 @@ const ui = {
   canceled: ['Canceled', '已取消', '已取消'],
   failed: ['Request failed', '請求失敗', '请求失败'],
   noResult: ['No valid result', '未取得有效結果', '未取得有效结果'],
-  completed: ['Test complete', '測試完成', '测试完成']
+  completed: ['Test complete', '測試完成', '测试完成'],
+  fingerprintBank: ['Fingerprint bank', '指紋參考庫', '指纹参考库'],
+  modelCount: ['{count} models', '{count} 個模型', '{count} 个模型'],
+  updateFingerprint: ['Update bank', '更新參考庫', '更新参考库'],
+  checkingFingerprint: ['Checking…', '正在檢查…', '正在检查…'],
+  fingerprintUpdated: ['Fingerprint bank updated', '指紋參考庫已更新', '指纹参考库已更新'],
+  fingerprintLatest: ['Fingerprint bank is up to date', '指紋參考庫已是最新版', '指纹参考库已是最新版']
 };

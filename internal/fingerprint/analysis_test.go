@@ -68,7 +68,7 @@ func checkNumber(t *testing.T, label string, got, want *float64) {
 }
 
 func TestReplyPreparation(t *testing.T) {
-	if got := parseNumbers("生成 300 个：1, 22, 355, 0, 356, 99。完成 4"); !slices.Equal(got, []int{1, 22, 355, 99}) {
+	if got := ParseNumbers("生成 300 个：1, 22, 355, 0, 356, 99。完成 4"); !slices.Equal(got, []int{1, 22, 355, 99}) {
 		t.Fatalf("parsed %v", got)
 	}
 	if Prepare(strings.Repeat("42,", 164), 300).Valid() || !Prepare(strings.Repeat("42,", 165), 300).Valid() {

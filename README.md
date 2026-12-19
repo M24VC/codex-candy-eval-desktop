@@ -28,7 +28,7 @@ When all three challenges produce valid samples, the dashboard plots the four hi
 | Test | Results |
 | --- | --- |
 | Candy benchmark | Run 1 to 10 rounds and see accuracy, an answer breakdown, and the raw responses. |
-| Fingerprint detection | Run three challenges in parallel. A full sample yields probabilities for the top four reference models. Results depend on the sample and the coverage of the reference library. |
+| Fingerprint detection | Run three challenges in parallel against the bundled 84-model bank. A full sample yields probabilities for the top four reference models. The fingerprint panel shows the bank build date and can download newer official data. |
 | Draw a pelican | Choose the original or all-in-one prompt and preview the returned HTML or SVG below the results. The preview supports CSS and SVG animation and disables generated JavaScript. |
 
 ## Quick start
@@ -50,6 +50,10 @@ go build -trimpath -ldflags '-s -w -H=windowsgui' -o dist/CodexCandyEval-InlineP
 
 **Standard Responses API** is the default. Providers that support **Codex Responses Lite** can use that mode to send the same Codex context as the upstream plugin. Tests use your provider quota. SIWC detection is available in the upstream plugin because it depends on CPA's Codex OAuth binding and routing.
 
+### Fingerprint bank updates
+
+The app embeds the Dubias reference bank built on 2026-12-18 and uses the transition-aware shortlist ranker. Open **Fingerprint detection** and click **Update bank** to check the official Dubias data sources. A downloaded detector is checked against the bundle schema, SHA-256, model metadata, and calibration before it is activated. The update is saved to `%LOCALAPPDATA%\CodexCandyEval\fingerprint-data.bin`; the embedded copy remains available offline. Updating the fingerprint bank does not send your API key or Base URL.
+
 ### Local settings
 
 **記住 API 設定** (Remember API settings) is enabled by default. The app encrypts the Base URL, API Key, model ID, and request mode under the current Windows account and saves them at `%LOCALAPPDATA%\CodexCandyEval\api-settings.dat`. Clear the checkbox to remove the saved connection data. If your provider returns HTTP 401, verify that the Base URL and key come from the same provider.
@@ -64,4 +68,4 @@ Run `go test ./...` and `go vet ./...` before submitting a change. See the [cont
 
 ## Credits and licensing
 
-The prompts, scoring, and desktop port are based on [haowang02/cpa-plugin-codex-candy-eval](https://github.com/haowang02/cpa-plugin-codex-candy-eval/tree/33d580559423cb0f2a6cf35bc2f3e0b1b5863416). The fingerprint algorithm and dataset come from [Ikaleio/dubias](https://github.com/Ikaleio/dubias). See the [MIT License](LICENSE) and the [fingerprint dataset license](internal/fingerprint/data/LICENSE) for the original notices.
+The prompts, scoring, and desktop port are based on [haowang02/cpa-plugin-codex-candy-eval](https://github.com/haowang02/cpa-plugin-codex-candy-eval/tree/33d580559423cb0f2a6cf35bc2f3e0b1b5863416). The fingerprint algorithm and dataset come from [Ikaleio/dubias](https://github.com/Ikaleio/dubias/tree/9db0f219503bbad738f98d26624992486e47108a). See the [MIT License](LICENSE) and the [fingerprint dataset license](internal/fingerprint/data/LICENSE) for the original notices.

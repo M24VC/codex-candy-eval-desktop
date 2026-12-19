@@ -1,9 +1,8 @@
-# Dubias
+# Dubias fingerprint data
 
 The scoring code and embedded data are pinned to
-[Ikaleio/dubias at dbd87fdc](https://github.com/Ikaleio/dubias/tree/dbd87fdc57e20a7f4409e54f24009154968ee680)
-under the MIT license. The plugin embeds the license in its management page.
-Each detection record stores the detector binary's SHA-256.
+[Ikaleio/dubias at 9db0f219](https://github.com/Ikaleio/dubias/tree/9db0f219503bbad738f98d26624992486e47108a)
+under the MIT license. The license is embedded in the application and the Magpie plugin.
 
 - `shared_detector.bin` and `enrollment-suite.json` come from upstream `data/`.
 - `models.json` contains the metadata used by the detector. Generate it from the same
@@ -14,8 +13,20 @@ Each detection record stores the detector binary's SHA-256.
     data/unified_bank.json > models.json
   ```
 
+This build is the transition-aware shortlist ranker (`rerank_version` 2), built
+`2026-12-18T17:45:14.810Z`. The detector SHA-256 is
+`fcb574e118f6ed1a5d60594284125d9fa9c69ff1dc286b7b94fd7bf162646fd2`.
+
+The desktop app and Magpie plugin also check the official update sources:
+
+1. `https://lm.ikale.io/data/`
+2. `https://cdn.jsdmirror.com/npm/lmfpd-data@latest/`
+
+They verify the bundle schema, detector SHA-256, model metadata and calibration
+before activating a downloaded bank. The embedded copy remains the offline fallback.
+
 Generate `../testdata/analyze.json` from the same checkout. Keep the fields used
-by the plugin, which omits the default `scored` decision and the display name
+by the applications, which omit the default `scored` decision and the display name
 when there is no prediction.
 
 ```sh

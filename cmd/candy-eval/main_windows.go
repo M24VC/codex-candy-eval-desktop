@@ -14,6 +14,7 @@ import (
 	"unsafe"
 
 	"cpa-codex-candy-eval/internal/eval"
+	"cpa-codex-candy-eval/internal/fingerprint"
 	"cpa-codex-candy-eval/internal/locale"
 	webview "github.com/jchv/go-webview2"
 )
@@ -93,11 +94,13 @@ func (work *jobs) stop() {
 
 func main() {
 	runtime.LockOSThread()
-	var settingsPath, languagePath string
+	var settingsPath, languagePath, fingerprintPath string
 	if local, err := os.UserCacheDir(); err == nil {
 		dir := filepath.Join(local, "CodexCandyEval")
 		settingsPath, languagePath = filepath.Join(dir, "api-settings.dat"), filepath.Join(dir, "language.txt")
+		fingerprintPath = filepath.Join(dir, "fingerprint-data.bin")
 	}
+	fingerprint.Init(fingerprintPath)
 	language := loadLanguage(languagePath)
 	profile, err := os.MkdirTemp("", "codex-eval-webview-")
 	if err != nil {
@@ -127,6 +130,13 @@ func main() {
 		}},
 		{"readJob", work.snapshot},
 		{"stopJob", work.stop},
+		{"getFingerprintInfo", func() fingerprint.DataInfo { return fingerprint.Info() }},
+		{"updateFingerprint", func() (fingerprint.UpdateResult, error) {
+			request, stop := context.WithTimeout(context.Background(), 2*time.Minute)
+			defer stop()
+			result, err := fingerprint.Refresh(request)
+			return result, uiError(err, language)
+		}},
 		{"loadLanguage", func() locale.Language { return language }},
 		{"saveLanguage", func(selected locale.Language) bool {
 			if !validLanguage(selected) {

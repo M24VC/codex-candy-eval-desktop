@@ -207,7 +207,7 @@ func runFingerprint(ctx context.Context, auth credential, model string, report f
 	}
 	summary.Write(locale.Format(locale.Text{"Closest model  %s\nModel family  %s     Valid samples  %d / %d\n", "最接近模型  %s\n模型家族  %s     有效題數  %d / %d\n", "最接近模型  %s\n模型家族  %s     有效题数  %d / %d\n"}, attribution.PredictionName, attribution.FamilyPrediction, attribution.Used, len(challenges)))
 	verdict := locale.Text{"Differs from test model", "與測試模型不一致", "与测试模型不一致"}
-	if fingerprintModelID(model) == fingerprintModelID(attribution.Prediction) {
+	if fingerprintMatches(model, attribution.Prediction) {
 		verdict = locale.Text{"Matches test model", "與測試模型一致", "与测试模型一致"}
 	}
 	if attribution.Probability != nil {
@@ -230,13 +230,18 @@ func runFingerprint(ctx context.Context, auth credential, model string, report f
 func fingerprintModelID(model string) string {
 	model = strings.ToLower(strings.TrimSpace(model))
 	model = model[strings.LastIndex(model, "/")+1:]
-	switch model {
-	case "gpt-6.1-sol":
-		return "6.1-sol"
-	case "deepseek-flash":
-		return "deepseek-v4.1-flash-1017"
+	if model == "gpt-6.1-sol" {
+		return "gpt-6-astra"
 	}
 	return model
+}
+
+func fingerprintMatches(model, prediction string) bool {
+	modelID, predictionID := fingerprintModelID(model), fingerprintModelID(prediction)
+	if modelID == "deepseek-flash" {
+		return predictionID == "deepseek-v4.1-flash-1017" || predictionID == "deepseek-v4.1-flash-1214"
+	}
+	return modelID == predictionID
 }
 
 func metrics(started time.Time, attempts int, tokens usage) locale.Text {

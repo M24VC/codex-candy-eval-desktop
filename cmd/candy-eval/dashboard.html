@@ -20,6 +20,9 @@
 .sidebar .remember-option{display:flex;align-items:center;gap:9px;font-size:14px;cursor:pointer}.sidebar .remember-option input{width:16px;height:16px;margin:0;accent-color:#7d9aff;cursor:pointer}
 .chart-panel .preview{height:clamp(280px,52vh,620px);margin-top:16px}
 </style>
+<style>
+.bank-bar{display:flex;align-items:center;gap:10px;margin-top:14px;padding:9px 12px;border:1px solid #d9e3f1;border-radius:10px;background:#f7f9fd;color:#475c78;font-size:13px;min-height:38px}.bank-bar[hidden]{display:none}.bank-dot{width:8px;height:8px;border-radius:50%;background:#2fa06b;flex:none;box-shadow:0 0 0 3px #dff3e9}.bank-text{flex:1;min-width:0;overflow-wrap:anywhere}.bank-status{color:#55708f;font-size:12px}.bank-status[data-tone=ok]{color:#247454}.bank-status[data-tone=error]{color:#a43a30}.bank-update{border:0;background:none;color:#2f56c9;padding:2px 0;font-size:13px;font-weight:650;white-space:nowrap}.bank-update:hover:not(:disabled){color:#1b3fa8;text-decoration:underline}.bank-update:disabled{color:#8b9ab1;cursor:default}
+</style>
 </head>
 <body>
 <div class="shell">
@@ -38,6 +41,7 @@
     <header class="header"><h1 data-ui="evaluations">Model evaluation</h1><span id="status" class="status" role="status">Ready</span></header>
     <section class="controls panel" aria-label="Test options" data-ui-label="options">
       <div class="tests" role="group" aria-label="Evaluations" data-ui-label="tests"><button type="button" data-test="0" data-ui="candy" aria-pressed="true">Candy benchmark</button><button type="button" data-test="1" data-ui="fingerprint" aria-pressed="false">Fingerprint detection</button><button type="button" data-test="2" data-ui="pelican" aria-pressed="false">Draw a pelican</button></div>
+      <div id="fingerprint-bank" class="bank-bar" hidden><span class="bank-dot" aria-hidden="true"></span><span class="bank-text" id="fingerprint-bank-text"></span><span class="bank-status" id="fingerprint-bank-status" role="status"></span><button type="button" class="link-button bank-update" id="fingerprint-update" data-ui="updateFingerprint">Update bank</button></div>
       <div class="settings">
         <label id="effort-field"><span data-ui="reasoning">Reasoning effort</span><select id="effort"><option value="" data-ui="defaultEffort">Default</option><option value="minimal" data-ui="minimal">Minimal</option><option value="low" data-ui="low">Low</option><option value="medium" data-ui="medium">Medium</option><option value="high" data-ui="high">High</option><option value="xhigh" data-ui="xhigh">Extra high</option></select></label>
         <label id="runs-field"><span data-ui="runs">Rounds</span><select id="runs"></select></label>
@@ -81,6 +85,11 @@ const messages = new Map([['status', {value: 'waiting'}]]);
 let selected = 0;
 let busy = false;
 let savedAPI = {Base: '', Remember: true, HasKey: false};
+let fingerprintInfo = null;
+let fingerprintUpdating = false;
+let fingerprintNotice = '';
+let fingerprintNoticeTone = '';
+let fingerprintPoll = null;
 for (let count = 1; count <= 10; count++) $('runs').add(new Option(String(count), String(count)));
 
 function translate(value, count) {
@@ -105,6 +114,7 @@ function displayLanguage(next) {
   for (const [id, {value, count}] of messages) $(id).textContent = translate(value, count);
   $('error').hidden = !$('error').textContent;
   updateKeyPlaceholder();
+  renderFingerprintInfo();
   showResult(shownResult, shownConfig, true);
 }
 
@@ -161,6 +171,71 @@ function saveConnectionChange() {
   }
 }
 
+function formatBankDate(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value || '';
+  return date.toISOString().slice(0, 10);
+}
+
+function renderFingerprintInfo() {
+  const bar = $('fingerprint-bank');
+  bar.hidden = selected !== 1;
+  const info = fingerprintInfo;
+  $('fingerprint-bank-text').textContent = info
+    ? `${translate('fingerprintBank')} · ${formatBankDate(info.BuiltAt)} · ${translate('modelCount', info.Models)}`
+    : translate('fingerprintBank');
+  const checking = fingerprintUpdating || Boolean(info && info.Checking);
+  $('fingerprint-update').textContent = translate(checking ? 'checkingFingerprint' : 'updateFingerprint');
+  $('fingerprint-update').disabled = busy || checking;
+  $('fingerprint-bank-status').textContent = translate(fingerprintNotice);
+  $('fingerprint-bank-status').dataset.tone = fingerprintNoticeTone;
+}
+
+function pollFingerprintInfo() {
+  if (fingerprintPoll) return;
+  fingerprintPoll = setInterval(async () => {
+    try {
+      fingerprintInfo = await window.getFingerprintInfo();
+      renderFingerprintInfo();
+      if (!fingerprintInfo.Checking) {
+        clearInterval(fingerprintPoll);
+        fingerprintPoll = null;
+      }
+    } catch {
+      clearInterval(fingerprintPoll);
+      fingerprintPoll = null;
+    }
+  }, 2000);
+}
+
+async function loadFingerprintInfo() {
+  try {
+    fingerprintInfo = await window.getFingerprintInfo();
+    if (fingerprintInfo.Checking) pollFingerprintInfo();
+  } catch {}
+  renderFingerprintInfo();
+}
+
+async function updateFingerprintBank() {
+  if (fingerprintUpdating || busy) return;
+  fingerprintUpdating = true;
+  fingerprintNotice = '';
+  fingerprintNoticeTone = '';
+  renderFingerprintInfo();
+  try {
+    const result = await window.updateFingerprint();
+    fingerprintInfo = result.Info;
+    fingerprintNotice = result.Updated ? 'fingerprintUpdated' : 'fingerprintLatest';
+    fingerprintNoticeTone = 'ok';
+  } catch (error) {
+    fingerprintNotice = typeof error === 'string' ? error : String(error && error.message || error);
+    fingerprintNoticeTone = 'error';
+  } finally {
+    fingerprintUpdating = false;
+    renderFingerprintInfo();
+  }
+}
+
 function status(text, tone = '') {
   message('status', text);
   $('status').dataset.tone = tone;
@@ -175,6 +250,7 @@ function setBusy(value) {
   busy = value;
   for (const control of controls) control.disabled = value;
   $('cancel').disabled = !value;
+  renderFingerprintInfo();
 }
 
 function showPreview(page) {
@@ -241,6 +317,7 @@ function choose(test) {
   $('effort-field').hidden = selected === 1;
   $('runs-field').hidden = selected !== 0;
   $('variant-field').hidden = selected !== 2;
+  renderFingerprintInfo();
   showError();
   showResult();
   status('waiting');
@@ -336,7 +413,9 @@ $('models').onchange = event => {
 $('list').onclick = () => run(true);
 $('start').onclick = () => run(false);
 $('cancel').onclick = () => window.stopJob();
+$('fingerprint-update').onclick = updateFingerprintBank;
 restoreAPI();
+loadFingerprintInfo();
 </script>
 </body>
 </html>
